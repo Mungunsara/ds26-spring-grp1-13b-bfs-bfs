@@ -1,48 +1,109 @@
 #include "DS.h"
+
 /*
-  Графыг эхлүүлэх функц: `g` графын хөршүүдийг хадгалах жагсаалтан хүснэгтийг эхлүүлэх функц.
-  Санах ойг бэлдэж, жагсаалтын `head`, `tail` утгуудад `NULL` онооно.
- */
+  Графыг эхлүүлэх
+*/
 void gr_init_graph(Graph *g, int n)
 {
-	int i;
-	g->adj = (List *) malloc(sizeof(List) * (n + 1));
-	g->n = n;
-	for (i = 0; i <= n; i++) {
-		g->adj[i].head = g->adj[i].tail = NULL;
-		g->adj[i].len = 0;
-	}
+    int i;
+
+    g->adj = (List *)malloc(sizeof(List) * (n + 1));
+    g->n = n;
+    g->m = 0;
+
+    for (i = 0; i <= n; i++) {
+        g->adj[i].head = NULL;
+        g->adj[i].tail = NULL;
+        g->adj[i].len = 0;
+    }
 }
 
 /*
-  Төвшний нэвтрэлтийн функц: `g` граф дээр `s` оройгоос эхлэн төвшний нэвтрэлтийг хийнэ.
-  `pi`: Төвшний нэвтрэлт хийсний дараа `pi[u]` нь `u` оройд ямар оройгоос ирснийг хадгална.
- */
+  BFS алгоритм
+*/
 void gr_bfs(Graph *g, int s, int pi[])
 {
-	/* Энд функцийг хэрэгжүүл */
+    int *visited = calloc(g->n + 1, sizeof(int));
+    int *queue = malloc((g->n + 1) * sizeof(int));
+
+    int front = 0, rear = 0;
+    int u, v, i;
+    Elm *p;
+
+    for (i = 1; i <= g->n; i++)
+        pi[i] = -1;
+
+    visited[s] = 1;
+    queue[rear++] = s;
+
+    while (front < rear) {
+        u = queue[front++];
+
+        for (p = g->adj[u].head; p != NULL; p = p->next) {
+            v = p->x;
+
+            if (!visited[v]) {
+                visited[v] = 1;
+                pi[v] = u;
+                queue[rear++] = v;
+            }
+        }
+    }
+
+    free(visited);
+    free(queue);
 }
 
 /*
-  Замын оройнуудыг хэвлэх функц: `pi` хүснэгтээс `s`, `t` орой хоорондын замын мэдээллийг хэвлэнэ.
-  Хамгийн эхний мөрөнд замын уртыг, дараагийн мөрөнд `s` оройгоос эхлэн ямар оройгоор дамжиж
-  очиж байгаа оройнуудыг 1 хоосон зайгаар тусгаарлан хэвлэнэ.
-  Хэрэв зам байхгүй бол `-1` гэсэн ганц утга хэвлэнэ.
- */
+  Хамгийн богино зам хэвлэх
+*/
 void gr_print_path(int pi[], int s, int t)
 {
-	Stack st;
-	st.len = 0;
-	st.top = NULL;
-	/* Энд функцийг хэрэгжүүл */
-	//...
+    Stack st;
+    st.len = 0;
+    st.top = NULL;
+
+    int current = t;
+
+    if (s != t && pi[t] == -1) {
+        printf("-1\n");
+        return;
+    }
+
+    while (current != -1) {
+        s_push(&st, current);
+
+        if (current == s)
+            break;
+
+        current = pi[current];
+    }
+
+    if (current != s) {
+        printf("-1\n");
+        return;
+    }
+
+    printf("%d\n", st.len);
+
+    while (st.len > 0) {
+        int x = s_pop(&st);
+        printf("%d", x);
+
+        if (st.len > 0)
+            printf(" ");
+    }
+
+    printf("\n");
 }
 
 /*
-  Ирмэг нэмэх функц: `g` графын ирмэгүүдийг хадгалах `adj` жагсаалтан хүснэгтэд ирмэг нэмнэ.
-  Уг граф нь чиглэлгүй граф тул `x`-с `y`, `y`-с `x` гэсэн хоёр ирмэгийг оруулна.
- */
+  Чиглэлгүй ирмэг нэмэх
+*/
 void gr_add_edge(Graph *g, int x, int y)
 {
-	/* Энд функцийг хэрэгжүүл */	
+    l_push_back(&g->adj[x], y);
+    l_push_back(&g->adj[y], x);
+
+    g->m++;
 }
