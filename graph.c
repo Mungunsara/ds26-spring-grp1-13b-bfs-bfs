@@ -1,48 +1,142 @@
 #include "DS.h"
-/*
-  Графыг эхлүүлэх функц: `g` графын хөршүүдийг хадгалах жагсаалтан хүснэгтийг эхлүүлэх функц.
-  Санах ойг бэлдэж, жагсаалтын `head`, `tail` утгуудад `NULL` онооно.
- */
-void gr_init_graph(Graph *g, int n)
+#include <stdio.h>
+#include <stdlib.h>
+
+/* Хөрш оройнуудыг өсөх дарааллаар эрэмбэлэх */
+int compare(const void *a, const void *b)
 {
-	int i;
-	g->adj = (List *) malloc(sizeof(List) * (n + 1));
-	g->n = n;
-	for (i = 0; i <= n; i++) {
-		g->adj[i].head = g->adj[i].tail = NULL;
-		g->adj[i].len = 0;
-	}
+    return (*(int *)a - *(int *)b);
 }
 
-/*
-  Төвшний нэвтрэлтийн функц: `g` граф дээр `s` оройгоос эхлэн төвшний нэвтрэлтийг хийнэ.
-  `pi`: Төвшний нэвтрэлт хийсний дараа `pi[u]` нь `u` оройд ямар оройгоос ирснийг хадгална.
- */
-void gr_bfs(Graph *g, int s, int pi[])
+void sort_adj(List *list)
 {
-	/* Энд функцийг хэрэгжүүл */
+    if (list->len <= 1)
+        return;
+
+    int n = list->len;
+    int *arr = malloc(sizeof(int) * n);
+
+    Elm *p = list->head;
+    int k = 0;
+
+    while (p != NULL) {
+        arr[k++] = p->x;
+        p = p->next;
+    }
+
+    qsort(arr, n, sizeof(int), compare);
+
+    p = list->head;
+    k = 0;
+
+    while (p != NULL) {
+        p->x = arr[k++];
+        p = p->next;
+    }
+
+    free(arr);
 }
 
-/*
-  Замын оройнуудыг хэвлэх функц: `pi` хүснэгтээс `s`, `t` орой хоорондын замын мэдээллийг хэвлэнэ.
-  Хамгийн эхний мөрөнд замын уртыг, дараагийн мөрөнд `s` оройгоос эхлэн ямар оройгоор дамжиж
-  очиж байгаа оройнуудыг 1 хоосон зайгаар тусгаарлан хэвлэнэ.
-  Хэрэв зам байхгүй бол `-1` гэсэн ганц утга хэвлэнэ.
- */
-void gr_print_path(int pi[], int s, int t)
-{
-	Stack st;
-	st.len = 0;
-	st.top = NULL;
-	/* Энд функцийг хэрэгжүүл */
-	//...
-}
-
-/*
-  Ирмэг нэмэх функц: `g` графын ирмэгүүдийг хадгалах `adj` жагсаалтан хүснэгтэд ирмэг нэмнэ.
-  Уг граф нь чиглэлгүй граф тул `x`-с `y`, `y`-с `x` гэсэн хоёр ирмэгийг оруулна.
- */
+/* 1. Ирмэг нэмэх */
 void gr_add_edge(Graph *g, int x, int y)
 {
-	/* Энд функцийг хэрэгжүүл */	
+    l_push_back(&g->adj[x], y);
+    l_push_back(&g->adj[y], x);
+
+    g->m++;
+}
+
+/* 2. BFS алгоритм */
+void gr_bfs(Graph *g, int s, int pi[])
+{
+    int n = g->n;
+
+    int *visited = calloc(n + 1, sizeof(int));
+
+    int i;
+
+    for (i = 1; i <= n; i++) {
+        pi[i] = -1;
+    }
+
+    /* Хөршүүдийг өсөх дарааллаар эрэмбэлнэ */
+    for (i = 1; i <= n; i++) {
+        sort_adj(&g->adj[i]);
+    }
+
+    Queue q;
+    q.head = NULL;
+    q.tail = NULL;
+    q.len = 0;
+
+    visited[s] = 1;
+
+    q_push(&q, s);
+
+    while (q.len > 0) {
+        int u = q.head->x;
+        q_pop(&q);
+
+        Elm *p;
+
+        for (p = g->adj[u].head; p != NULL; p = p->next) {
+            int v = p->x;
+
+            if (!visited[v]) {
+                visited[v] = 1;
+                pi[v] = u;
+
+                q_push(&q, v);
+            }
+        }
+    }
+
+    free(visited);
+}
+
+/* 3. Хамгийн богино зам хэвлэх */
+void gr_print_path(int pi[], int s, int t)
+{
+    if (s != t && pi[t] == -1) {
+        printf("-1\n");
+        return;
+    }
+
+    Stack st;
+    st.top = NULL;
+    st.len = 0;
+
+    int v = t;
+    int count = 0;
+
+    /* t-ээс s хүртэл замыг стаканд хийнэ */
+    while (v != -1) {
+        s_push(&st, v);
+        count++;
+
+        if (v == s)
+            break;
+
+        v = pi[v];
+    }
+
+    if (v == -1) {
+        printf("-1\n");
+        while (st.len > 0)
+            s_pop(&st);
+        return;
+    }
+
+    printf("%d\n", count);
+
+    /* Стаканаас гаргахдаа s-ээс t хүртэл хэвлэнэ */
+    while (st.len > 0) {
+        printf("%d", st.top->x);
+        s_pop(&st);
+
+        if (st.len > 0)
+            printf(" ");
+    }
+
+    printf("\n");
 }
