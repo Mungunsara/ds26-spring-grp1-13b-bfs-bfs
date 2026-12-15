@@ -1,24 +1,38 @@
 #include "DS.h"
-/*
-  p-ийн зааж буй Stack-т x утгыг оруулна
- */
+
+/* Stack-д элемент нэмэх */
 void s_push(Stack *p, int x)
 {
-        /* Энд оруулах үйлдлийг хийнэ үү */
+    Elm *new_node = (Elm *)malloc(sizeof(Elm));
+
+    new_node->x = x;
+    new_node->next = p->top;
+
+    p->top = new_node;
+    p->len++;
 }
-/*
-  p-ийн зааж буй Stack-аас гарах функц
- */
+
+/* Stack-аас элемент гаргах */
 void s_pop(Stack *p)
 {
-        /* Энд гаргах үйлдлийг хийнэ үү */
+    if (p->top == NULL)
+        return;
+
+    Elm *temp = p->top;
+
+    p->top = p->top->next;
+
+    free(temp);
+    p->len--;
 }
-/*
-    p-ийн зааж буй Stack-д байгаа элементүүдийг хэвлэх функц.
-    Хамгийн сүүлд орсон элементээс эхлэн дарааллаар, нэг мөрөнд
-    нэг л элемент хэвлэнэ.
- */
+
+/* Stack хэвлэх */
 void s_print(Stack *p)
 {
-        /* Энд хэвлэх үйлдлийг хийнэ үү */
+    Elm *cur = p->top;
+
+    while (cur != NULL) {
+        printf("%d\n", cur->x);
+        cur = cur->next;
+    }
 }
